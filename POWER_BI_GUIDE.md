@@ -56,7 +56,7 @@ Avg Loan Amount = AVERAGE(credit_risk_cleaned[loan_amount])
 
 Total Exposure = SUM(credit_risk_cleaned[loan_amount])
 
-Avg Interest Rate = AVERAGE(credit_risk_cleaned[interest_rate])
+Avg Interest Rate = DIVIDE(AVERAGE(credit_risk_cleaned[interest_rate]), 100)   -- interest_rate is stored as 11.02, shown as 11.02%
 
 Avg Loan-to-Income = AVERAGE(credit_risk_cleaned[loan_percent_income])
 

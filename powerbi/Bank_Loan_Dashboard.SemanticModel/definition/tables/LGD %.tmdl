@@ -1,0 +1,25 @@
+table 'LGD %'
+	lineageTag: 1ae49118-031b-4e2c-8427-c335e3dc53d5
+
+	measure 'LGD % Value' = SELECTEDVALUE('LGD %'[LGD %], 0.6)
+		formatString: 0%
+		lineageTag: 79b7bcf4-6864-4731-82b9-ca5309a0a23d
+
+	column 'LGD %'
+		formatString: 0%
+		lineageTag: 46bead4b-a045-48c9-bdeb-b50aa4d857a8
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'LGD %' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(30, 90, 5), "Value", [Value] / 100)
+
+	annotation PBI_Id = cbc7646f0def46558ce1c607ff1ce9ce

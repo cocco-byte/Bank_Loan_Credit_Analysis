@@ -1,0 +1,265 @@
+table credit_risk_cleaned
+	lineageTag: c2a588e5-fb8e-492d-8205-c81441a602e8
+
+	measure 'Total Loans' = COUNTROWS(credit_risk_cleaned)
+		formatString: #,0
+		displayFolder: Portfolio
+		lineageTag: 551a9237-de73-44a6-8e6e-b42118a76a40
+
+	measure 'Defaulted Loans' = CALCULATE([Total Loans], credit_risk_cleaned[is_default] = "Yes")
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: 3c11fb1e-b2bf-48e1-93cd-5d1bb0d7ee48
+
+	measure 'Default Rate' = DIVIDE([Defaulted Loans], [Total Loans])
+		formatString: 0.00%
+		displayFolder: Risk
+		lineageTag: b429674b-49a8-4765-bc16-c83d3022ba54
+
+	measure 'Avg Loan Amount' = AVERAGE(credit_risk_cleaned[loan_amount])
+		formatString: \$#,0
+		displayFolder: Portfolio
+		lineageTag: f9fcaa15-30b6-4e6b-8e6f-48051828e78f
+
+	measure 'Total Exposure' = SUM(credit_risk_cleaned[loan_amount])
+		formatString: \$#,0
+		displayFolder: Portfolio
+		lineageTag: 6b9c961a-36c1-41da-89e0-10424255ba3e
+
+	measure 'Avg Interest Rate' = DIVIDE(AVERAGE(credit_risk_cleaned[interest_rate]), 100)
+		formatString: 0.00%
+		displayFolder: Portfolio
+		lineageTag: 6d959e57-1170-4d07-8c49-00d86c6b8dce
+
+	measure 'Avg Loan-to-Income' = AVERAGE(credit_risk_cleaned[loan_percent_income])
+		formatString: 0.0%
+		displayFolder: Portfolio
+		lineageTag: 3098b944-f293-4e8f-b926-6258d612f79e
+
+	measure 'Delinquency Rate (Prior Default)' = DIVIDE(CALCULATE([Total Loans], credit_risk_cleaned[prior_default_on_file] = "Yes"), [Total Loans])
+		formatString: 0.00%
+		displayFolder: Risk
+		lineageTag: dc8e38f2-01e7-4320-92d1-4332dd8f05b7
+
+	measure 'Exposure at Default' = CALCULATE([Total Exposure], credit_risk_cleaned[is_default] = "Yes")
+		formatString: \$#,0
+		displayFolder: Expected Loss
+		lineageTag: dbd2e29e-d24b-45c9-8c64-6a62948bf414
+
+	measure 'Expected Loss' = [Exposure at Default] * [LGD % Value]
+		formatString: \$#,0
+		displayFolder: Expected Loss
+		lineageTag: cc919460-b680-4ab3-a8e7-3a279ba3f5b3
+
+	measure 'Recovery Rate' = 1 - [LGD % Value]
+		formatString: 0%
+		displayFolder: Expected Loss
+		lineageTag: a28dbf7f-9a48-4b57-b4de-af4c1bc940cd
+
+	measure 'Estimated Recovered Amount' = [Exposure at Default] * [Recovery Rate]
+		formatString: \$#,0
+		displayFolder: Expected Loss
+		lineageTag: b254600c-d21f-4175-a49c-5c8f4bd9eb45
+
+	measure 'Portfolio Share by Grade' = DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))
+		formatString: 0.0%
+		displayFolder: Portfolio
+		lineageTag: f7b86f85-8911-4931-8286-2e2a7b2654c7
+
+	column loan_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 602f0fe2-5c32-4b19-bb79-b8df6a5faa2e
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: e63d9ee3-4ffb-4c85-8d9b-45041f73c45e
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column annual_income
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: 1bc70e42-1085-4ad8-8e4d-3a1c96cb0273
+		summarizeBy: sum
+		sourceColumn: annual_income
+
+		annotation SummarizationSetBy = Automatic
+
+	column home_ownership
+		dataType: string
+		lineageTag: 5693a261-cf9c-40ae-a875-2626be466f25
+		summarizeBy: none
+		sourceColumn: home_ownership
+
+		annotation SummarizationSetBy = Automatic
+
+	column emp_length_years
+		dataType: double
+		formatString: 0.0
+		lineageTag: 206e2f8d-9ec3-4919-b113-55ea1c4a5484
+		summarizeBy: none
+		sourceColumn: emp_length_years
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_purpose
+		dataType: string
+		lineageTag: e67f230b-887c-4831-86f1-93b9aea50621
+		summarizeBy: none
+		sourceColumn: loan_purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_grade
+		dataType: string
+		lineageTag: 017e26ac-2391-4b9c-a476-92f3a7edf5d1
+		summarizeBy: none
+		sourceColumn: loan_grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_amount
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: ce663c68-54bf-4394-9b68-4d330df3ace2
+		summarizeBy: sum
+		sourceColumn: loan_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column interest_rate
+		dataType: double
+		formatString: 0.00
+		lineageTag: c24c03db-3ad7-4dc3-b59c-593125047e7a
+		summarizeBy: none
+		sourceColumn: interest_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_status
+		dataType: int64
+		formatString: 0
+		lineageTag: 5900b609-8d24-4358-91fe-b22c8e5b83a9
+		summarizeBy: none
+		sourceColumn: loan_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_percent_income
+		dataType: double
+		formatString: 0.00
+		lineageTag: 03b83a82-e189-412d-82f1-0efe5765e6e1
+		summarizeBy: none
+		sourceColumn: loan_percent_income
+
+		annotation SummarizationSetBy = Automatic
+
+	column cb_person_default_on_file
+		dataType: string
+		lineageTag: d909e343-48a8-4f5c-9307-5728db936ef5
+		summarizeBy: none
+		sourceColumn: cb_person_default_on_file
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_history_years
+		dataType: int64
+		formatString: 0
+		lineageTag: f516ecf9-bb80-4654-aae7-c7d4fb61d53e
+		summarizeBy: none
+		sourceColumn: credit_history_years
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_default
+		dataType: string
+		lineageTag: 919bfc22-f806-4325-b91e-f118990db0f5
+		summarizeBy: none
+		sourceColumn: is_default
+
+		annotation SummarizationSetBy = Automatic
+
+	column prior_default_on_file
+		dataType: string
+		lineageTag: 109d306c-ec41-47b1-bfa6-98eca1b2d102
+		summarizeBy: none
+		sourceColumn: prior_default_on_file
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_to_income_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: bfeff0f4-8727-45c9-903f-f64c028e1860
+		summarizeBy: none
+		sourceColumn: loan_to_income_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: 585e7a8a-8fb4-4098-b273-a4d33a1c5fc3
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column income_band
+		dataType: string
+		lineageTag: 1a1a06dd-aa56-43cc-b761-489099661ed0
+		summarizeBy: none
+		sourceColumn: income_band
+		sortByColumn: income_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_history_band
+		dataType: string
+		lineageTag: edc99d12-880c-47ee-bc6f-f3cbcecf4e70
+		summarizeBy: none
+		sourceColumn: credit_history_band
+		sortByColumn: credit_history_band_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column income_band_order
+		dataType: int64
+		formatString: 0
+		lineageTag: d9e6fe56-b88d-4864-9707-52c8dc6d4edf
+		summarizeBy: none
+		sourceColumn: income_band_order
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_history_band_order
+		dataType: int64
+		formatString: 0
+		lineageTag: a78c6787-aff2-4b84-b0e5-f45ccd2fd416
+		summarizeBy: none
+		sourceColumn: credit_history_band_order
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition credit_risk_cleaned = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFile), [Delimiter=",", Columns=19, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"loan_id", Int64.Type}, {"age", Int64.Type}, {"annual_income", Int64.Type}, {"home_ownership", type text}, {"emp_length_years", type number}, {"loan_purpose", type text}, {"loan_grade", type text}, {"loan_amount", Int64.Type}, {"interest_rate", type number}, {"loan_status", Int64.Type}, {"loan_percent_income", type number}, {"cb_person_default_on_file", type text}, {"credit_history_years", Int64.Type}, {"is_default", type text}, {"prior_default_on_file", type text}, {"loan_to_income_pct", type number}, {"age_band", type text}, {"income_band", type text}, {"credit_history_band", type text}}),
+				    IncomeOrder = Table.AddColumn(Typed, "income_band_order", each List.PositionOf({"<25k", "25-50k", "50-75k", "75-100k", "100-150k", "150k+"}, [income_band]) + 1, Int64.Type),
+				    HistOrder = Table.AddColumn(IncomeOrder, "credit_history_band_order", each List.PositionOf({"0-2 yrs", "3-5 yrs", "6-10 yrs", "10+ yrs"}, [credit_history_band]) + 1, Int64.Type)
+				in
+				    HistOrder
+
+	annotation PBI_ResultType = Table

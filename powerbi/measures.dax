@@ -8,18 +8,13 @@ Avg Loan Amount = AVERAGE(credit_risk_cleaned[loan_amount])
 
 Total Exposure = SUM(credit_risk_cleaned[loan_amount])
 
-Avg Interest Rate = AVERAGE(credit_risk_cleaned[interest_rate])
+Avg Interest Rate = DIVIDE(AVERAGE(credit_risk_cleaned[interest_rate]), 100)
 
 Avg Loan-to-Income = AVERAGE(credit_risk_cleaned[loan_percent_income])
 
-Delinquency Rate (Prior Default) =
-DIVIDE(
-    CALCULATE([Total Loans], credit_risk_cleaned[prior_default_on_file] = "Yes"),
-    [Total Loans]
-)
+Delinquency Rate (Prior Default) = DIVIDE(CALCULATE([Total Loans], credit_risk_cleaned[prior_default_on_file] = "Yes"), [Total Loans])
 
-Exposure at Default =
-CALCULATE([Total Exposure], credit_risk_cleaned[is_default] = "Yes")
+Exposure at Default = CALCULATE([Total Exposure], credit_risk_cleaned[is_default] = "Yes")
 
 Expected Loss = [Exposure at Default] * [LGD % Value]
 
@@ -27,5 +22,8 @@ Recovery Rate = 1 - [LGD % Value]
 
 Estimated Recovered Amount = [Exposure at Default] * [Recovery Rate]
 
-Portfolio Share by Grade =
-DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))
+Portfolio Share by Grade = DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))
+
+// What-if parameter table 'LGD %' = SELECTCOLUMNS(GENERATESERIES(30, 90, 5), "Value", [Value] / 100)
+
+LGD % Value = SELECTEDVALUE('LGD %'[LGD %], 0.6)

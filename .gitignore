@@ -5,3 +5,6 @@ __pycache__/
 # Power BI local cache/backup files
 *.pbix.bak
 .pbi/
+# Power BI Desktop local cache (PBIP)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
