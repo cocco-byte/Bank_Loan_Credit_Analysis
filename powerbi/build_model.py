@@ -58,6 +58,11 @@ MEASURES = [
     ("Expected Loss", "[Exposure at Default] * [LGD % Value]", "\\$#,0", "Expected Loss"),
     ("Recovery Rate", "1 - [LGD % Value]", "0%", "Expected Loss"),
     ("Estimated Recovered Amount", "[Exposure at Default] * [Recovery Rate]", "\\$#,0", "Expected Loss"),
+    ("Avg Predicted PD", "AVERAGE(credit_risk_cleaned[pd])", "0.00%", "PD Model"),
+    ("Model Expected Loss",
+     "SUMX(credit_risk_cleaned, credit_risk_cleaned[pd] * credit_risk_cleaned[loan_amount]) * [LGD % Value]",
+     "\$#,0", "PD Model"),
+    ("High-Risk Loans (PD > 40%)", "CALCULATE([Total Loans], credit_risk_cleaned[pd] > 0.4)", "#,0", "PD Model"),
     ("Portfolio Share by Grade",
      "DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))",
      "0.0%", "Portfolio"),
@@ -76,6 +81,9 @@ def table_tmdl():
     cols = dict(COLUMNS)
     cols["income_band_order"] = ("int64", "Int64.Type", "0", "none")
     cols["credit_history_band_order"] = ("int64", "Int64.Type", "0", "none")
+    cols["pd"] = ("double", "type number", "0.0%", "none")
+    cols["pd_band"] = ("string", "type text", None, "none")
+    cols["in_test_set"] = ("boolean", "type logical", None, "none")
     for name, (dt, _, fmt, summ) in cols.items():
         out += [f"{T}column {name}", f"{T}{T}dataType: {dt}"]
         if fmt:
@@ -95,9 +103,14 @@ def table_tmdl():
         "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
         f"    Typed = Table.TransformColumnTypes(Promoted, {{{types}}}),",
         f"    IncomeOrder = Table.AddColumn(Typed, \"income_band_order\", each List.PositionOf({{{inc}}}, [income_band]) + 1, Int64.Type),",
-        f"    HistOrder = Table.AddColumn(IncomeOrder, \"credit_history_band_order\", each List.PositionOf({{{hist}}}, [credit_history_band]) + 1, Int64.Type)",
+        f"    HistOrder = Table.AddColumn(IncomeOrder, \"credit_history_band_order\", each List.PositionOf({{{hist}}}, [credit_history_band]) + 1, Int64.Type),",
+        "    // out-of-fold PD from scripts/train_pd_model.py, stored next to the loan file",
+        '    PdSource = Csv.Document(File.Contents(Text.Replace(DataFile, "credit_risk_cleaned.csv", "pd_scores.csv")), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),',
+        '    Pd = Table.TransformColumnTypes(Table.PromoteHeaders(PdSource, [PromoteAllScalars=true]), {{"loan_id", Int64.Type}, {"pd", type number}, {"pd_band", type text}, {"in_test_set", type logical}}, "en-US"),',
+        '    Joined = Table.NestedJoin(HistOrder, {"loan_id"}, Pd, {"loan_id"}, "pdt", JoinKind.LeftOuter),',
+        '    Expanded = Table.ExpandTableColumn(Joined, "pdt", {"pd", "pd_band", "in_test_set"})',
         "in",
-        "    HistOrder",
+        "    Expanded",
     ]
     out += [f"{T}partition credit_risk_cleaned = m", f"{T}{T}mode: import", f"{T}{T}source ="]
     out += [f"{T}{T}{T}{T}{line}" for line in m]

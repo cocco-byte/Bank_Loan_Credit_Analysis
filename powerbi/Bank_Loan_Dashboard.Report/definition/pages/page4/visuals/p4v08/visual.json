@@ -1,0 +1,204 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "p4v08",
+  "position": {
+    "x": 24,
+    "y": 474,
+    "z": 8000,
+    "width": 1232,
+    "height": 230,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "loan_id"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.loan_id",
+              "nativeQueryRef": "loan_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "loan_grade"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.loan_grade",
+              "nativeQueryRef": "loan_grade"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "loan_purpose"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.loan_purpose",
+              "nativeQueryRef": "loan_purpose"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "home_ownership"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.home_ownership",
+              "nativeQueryRef": "home_ownership"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "annual_income"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.annual_income",
+              "nativeQueryRef": "annual_income"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "loan_percent_income"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.loan_percent_income",
+              "nativeQueryRef": "loan_percent_income"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "loan_amount"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.loan_amount",
+              "nativeQueryRef": "loan_amount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "pd"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.pd",
+              "nativeQueryRef": "pd"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "credit_risk_cleaned"
+                    }
+                  },
+                  "Property": "pd_band"
+                }
+              },
+              "queryRef": "credit_risk_cleaned.pd_band",
+              "nativeQueryRef": "pd_band"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "credit_risk_cleaned"
+                  }
+                },
+                "Property": "pd"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Highest-PD loans (sorted by predicted PD)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

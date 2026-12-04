@@ -22,6 +22,12 @@ Recovery Rate = 1 - [LGD % Value]
 
 Estimated Recovered Amount = [Exposure at Default] * [Recovery Rate]
 
+Avg Predicted PD = AVERAGE(credit_risk_cleaned[pd])
+
+Model Expected Loss = SUMX(credit_risk_cleaned, credit_risk_cleaned[pd] * credit_risk_cleaned[loan_amount]) * [LGD % Value]
+
+High-Risk Loans (PD > 40%) = CALCULATE([Total Loans], credit_risk_cleaned[pd] > 0.4)
+
 Portfolio Share by Grade = DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))
 
 // What-if parameter table 'LGD %' = SELECTCOLUMNS(GENERATESERIES(30, 90, 5), "Value", [Value] / 100)

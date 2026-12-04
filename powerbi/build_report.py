@@ -122,6 +122,21 @@ def bar(vtype, category, measure, title, fill=BLUE, sort=None, direction="Ascend
             "drillFilterOtherVisuals": True}
 
 
+def bar2(category, measures_, title, sort=None):
+    """Clustered column chart with several measures side by side (e.g. predicted vs actual)."""
+    return {"visualType": "clusteredColumnChart",
+            "query": {"queryState": {"Category": {"projections": [proj(col(category))]},
+                                     "Y": {"projections": [proj(meas(m)) for m in measures_]}},
+                      "sortDefinition": {"sort": [{"field": sort or col(category), "direction": "Ascending"}],
+                                         "isDefaultSort": False}},
+            "objects": {"labels": [{"properties": {"show": lit(True), "fontSize": lit(8)}}],
+                        "legend": [{"properties": {"show": lit(True), "position": lit("Top")}}],
+                        "valueAxis": [{"properties": {"show": lit(False)}}],
+                        "categoryAxis": [{"properties": {"fontSize": lit(9)}}]},
+            "visualContainerObjects": title_obj(title),
+            "drillFilterOtherVisuals": True}
+
+
 def donut(category, measure, title):
     return {"visualType": "donutChart",
             "query": {"queryState": {"Category": {"projections": [proj(col(category))]},
@@ -186,10 +201,17 @@ def kpi_row(y, items, x0=24, x1=W - 24):
     return [(x0 + i * (w + gap), y, w, 96, card(m, whole=(m == "Total Loans"))) for i, m in enumerate(items)]
 
 
-def header(title, subtitle):
+def header(title, subtitle, sub_h=28):
     return [(24, 12, 900, 44, textbox(title)),
-            (24, 50, 1100, 28, textbox(subtitle, size="10pt", bold=False, fg=GREY))]
+            (24, 50, 1232, sub_h, textbox(subtitle, size="10pt", bold=False, fg=GREY))]
 
+
+M = json.loads((ROOT / "reports" / "pd_metrics.json").read_text())
+MODEL_TEXT = (f"{M['model']} on 11 application features. Held-out test set: AUC {M['test_auc']:.3f} "
+              f"(logistic regression {M['logit_test_auc']:.3f}, loan grade alone {M['grade_only_auc']:.3f}), "
+              f"Gini {M['test_gini']:.3f}, KS {M['test_ks']:.3f}. The riskiest 20% of loans by PD hold "
+              f"{M['top20_capture']:.0%} of defaults. PDs below are out-of-fold, so no loan is scored by a model "
+              f"trained on it.")
 
 pages = [
     ("Portfolio Overview", header(
@@ -224,6 +246,15 @@ pages = [
          [in_filter("is_default", ["Yes"]), in_filter("loan_grade", list("DEFG"))]),
         (796, 200, 460, 500, matrix("loan_grade", "credit_history_band", "Default Rate",
                                     "Default rate: grade x credit-history length"))]),
+    ("PD Model", header("Probability-of-Default Model", MODEL_TEXT, sub_h=46)
+     + kpi_row(100, ["Avg Predicted PD", "Default Rate", "Model Expected Loss", "High-Risk Loans (PD > 40%)"])
+     + [(24, 212, 610, 250, bar2("pd_band", ["Avg Predicted PD", "Default Rate"],
+                                 "Calibration: predicted PD vs actual default rate by risk band")),
+        (646, 212, 610, 250, bar2("loan_grade", ["Avg Predicted PD", "Default Rate"],
+                                  "Predicted PD vs actual default rate by loan grade")),
+        (24, 474, 1232, 230, table(["loan_id", "loan_grade", "loan_purpose", "home_ownership", "annual_income",
+                                    "loan_percent_income", "loan_amount", "pd", "pd_band"], [],
+                                   "Highest-PD loans (sorted by predicted PD)", col("pd")))]),
 ]
 
 

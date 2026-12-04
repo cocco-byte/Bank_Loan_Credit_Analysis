@@ -1,4 +1,4 @@
 expression DataFile = "C:\Bank_Loan_Credit_Analysis\data\credit_risk_cleaned.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 36f91e19-4da7-4e52-8f84-f9504ca5e24f
+	lineageTag: 41fcd5d1-1603-49db-bdab-bfefbddf6897
 
 	annotation PBI_ResultType = Text

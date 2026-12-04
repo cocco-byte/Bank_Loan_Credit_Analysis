@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "p4v01",
+  "position": {
+    "x": 24,
+    "y": 50,
+    "z": 1000,
+    "width": 1100,
+    "height": 28,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Gradient boosting on 11 application features. Held-out test set: AUC 0.951 (logistic regression 0.870, loan grade alone 0.729), Gini 0.901, KS 0.762. The riskiest 20% of loans by PD hold 79% of defaults. PDs below are out-of-fold, so no loan is scored by a model trained on it.",
+                    "textStyle": {
+                      "fontWeight": "normal",
+                      "fontSize": "10pt",
+                      "color": "#5B6573"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

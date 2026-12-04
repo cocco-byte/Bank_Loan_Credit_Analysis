@@ -1,0 +1,11 @@
+{
+  "model": "Gradient boosting",
+  "test_auc": 0.951,
+  "test_gini": 0.901,
+  "test_ks": 0.762,
+  "grade_only_auc": 0.729,
+  "logit_test_auc": 0.87,
+  "top10_capture": 0.457,
+  "top20_capture": 0.793,
+  "model_expected_loss": 45667532
+}

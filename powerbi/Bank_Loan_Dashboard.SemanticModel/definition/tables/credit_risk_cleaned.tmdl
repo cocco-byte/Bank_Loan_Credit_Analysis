@@ -1,75 +1,90 @@
 table credit_risk_cleaned
-	lineageTag: c2a588e5-fb8e-492d-8205-c81441a602e8
+	lineageTag: 3669bf2c-0ff8-420c-baa7-41178137ccac
 
 	measure 'Total Loans' = COUNTROWS(credit_risk_cleaned)
 		formatString: #,0
 		displayFolder: Portfolio
-		lineageTag: 551a9237-de73-44a6-8e6e-b42118a76a40
+		lineageTag: 56183f4d-117c-4ece-a2ec-5956e34548bf
 
 	measure 'Defaulted Loans' = CALCULATE([Total Loans], credit_risk_cleaned[is_default] = "Yes")
 		formatString: #,0
 		displayFolder: Risk
-		lineageTag: 3c11fb1e-b2bf-48e1-93cd-5d1bb0d7ee48
+		lineageTag: 4229b789-d313-4a87-81d3-c23560889019
 
 	measure 'Default Rate' = DIVIDE([Defaulted Loans], [Total Loans])
 		formatString: 0.00%
 		displayFolder: Risk
-		lineageTag: b429674b-49a8-4765-bc16-c83d3022ba54
+		lineageTag: 194660ce-cf7b-4792-a850-2d1c9d27f11d
 
 	measure 'Avg Loan Amount' = AVERAGE(credit_risk_cleaned[loan_amount])
 		formatString: \$#,0
 		displayFolder: Portfolio
-		lineageTag: f9fcaa15-30b6-4e6b-8e6f-48051828e78f
+		lineageTag: 3ca2fd7a-fc34-4597-b69c-6343a7537dff
 
 	measure 'Total Exposure' = SUM(credit_risk_cleaned[loan_amount])
 		formatString: \$#,0
 		displayFolder: Portfolio
-		lineageTag: 6b9c961a-36c1-41da-89e0-10424255ba3e
+		lineageTag: 48802ff1-6221-4a79-8da3-e32dd0513668
 
 	measure 'Avg Interest Rate' = DIVIDE(AVERAGE(credit_risk_cleaned[interest_rate]), 100)
 		formatString: 0.00%
 		displayFolder: Portfolio
-		lineageTag: 6d959e57-1170-4d07-8c49-00d86c6b8dce
+		lineageTag: 554d0e29-dc17-4d90-8619-9d1c73f0f6e9
 
 	measure 'Avg Loan-to-Income' = AVERAGE(credit_risk_cleaned[loan_percent_income])
 		formatString: 0.0%
 		displayFolder: Portfolio
-		lineageTag: 3098b944-f293-4e8f-b926-6258d612f79e
+		lineageTag: 251eb796-ad58-496c-9a05-fc9fb9fa7d78
 
 	measure 'Delinquency Rate (Prior Default)' = DIVIDE(CALCULATE([Total Loans], credit_risk_cleaned[prior_default_on_file] = "Yes"), [Total Loans])
 		formatString: 0.00%
 		displayFolder: Risk
-		lineageTag: dc8e38f2-01e7-4320-92d1-4332dd8f05b7
+		lineageTag: 60f44a47-6b65-443a-a951-5386fd27135e
 
 	measure 'Exposure at Default' = CALCULATE([Total Exposure], credit_risk_cleaned[is_default] = "Yes")
 		formatString: \$#,0
 		displayFolder: Expected Loss
-		lineageTag: dbd2e29e-d24b-45c9-8c64-6a62948bf414
+		lineageTag: cd1c4299-4bb7-43c1-9bd6-cc60818ea590
 
 	measure 'Expected Loss' = [Exposure at Default] * [LGD % Value]
 		formatString: \$#,0
 		displayFolder: Expected Loss
-		lineageTag: cc919460-b680-4ab3-a8e7-3a279ba3f5b3
+		lineageTag: 34b15149-4b93-4896-9b0c-dce7000dfca9
 
 	measure 'Recovery Rate' = 1 - [LGD % Value]
 		formatString: 0%
 		displayFolder: Expected Loss
-		lineageTag: a28dbf7f-9a48-4b57-b4de-af4c1bc940cd
+		lineageTag: a9e3c32c-4db9-4d96-9dbf-40b77d3f9a1e
 
 	measure 'Estimated Recovered Amount' = [Exposure at Default] * [Recovery Rate]
 		formatString: \$#,0
 		displayFolder: Expected Loss
-		lineageTag: b254600c-d21f-4175-a49c-5c8f4bd9eb45
+		lineageTag: 76b6c090-aa34-44d0-936a-88d2710359fa
+
+	measure 'Avg Predicted PD' = AVERAGE(credit_risk_cleaned[pd])
+		formatString: 0.00%
+		displayFolder: PD Model
+		lineageTag: 940bba35-032f-4da2-acea-6114b828c0fc
+
+	measure 'Model Expected Loss' = SUMX(credit_risk_cleaned, credit_risk_cleaned[pd] * credit_risk_cleaned[loan_amount]) * [LGD % Value]
+		formatString: \$#,0
+		displayFolder: PD Model
+		lineageTag: 96e7c47d-3fc9-4d95-9575-99a198160f06
+
+	measure 'High-Risk Loans (PD > 40%)' = CALCULATE([Total Loans], credit_risk_cleaned[pd] > 0.4)
+		formatString: #,0
+		displayFolder: PD Model
+		lineageTag: a6a4496e-91aa-4699-8a8d-f983dfefd5e3
 
 	measure 'Portfolio Share by Grade' = DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))
 		formatString: 0.0%
 		displayFolder: Portfolio
-		lineageTag: f7b86f85-8911-4931-8286-2e2a7b2654c7
+		lineageTag: c5de7a89-fdf4-4bd0-9faf-2024c2b3b774
 
 	column loan_id
 		dataType: int64
 		formatString: 0
-		lineageTag: 602f0fe2-5c32-4b19-bb79-b8df6a5faa2e
+		lineageTag: d0aa5147-e820-4e8e-bbd3-aa942aff3571
 		summarizeBy: none
 		sourceColumn: loan_id
 
@@ -78,7 +93,7 @@ table credit_risk_cleaned
 	column age
 		dataType: int64
 		formatString: 0
-		lineageTag: e63d9ee3-4ffb-4c85-8d9b-45041f73c45e
+		lineageTag: ac7dd714-d8bd-4878-994a-0b460e132bfa
 		summarizeBy: none
 		sourceColumn: age
 
@@ -87,7 +102,7 @@ table credit_risk_cleaned
 	column annual_income
 		dataType: int64
 		formatString: \$#,0
-		lineageTag: 1bc70e42-1085-4ad8-8e4d-3a1c96cb0273
+		lineageTag: 0d487c55-e6a4-413a-b1a8-344ea97c8501
 		summarizeBy: sum
 		sourceColumn: annual_income
 
@@ -95,7 +110,7 @@ table credit_risk_cleaned
 
 	column home_ownership
 		dataType: string
-		lineageTag: 5693a261-cf9c-40ae-a875-2626be466f25
+		lineageTag: c95cf0c5-6f62-4400-8743-0e1e9e2812d8
 		summarizeBy: none
 		sourceColumn: home_ownership
 
@@ -104,7 +119,7 @@ table credit_risk_cleaned
 	column emp_length_years
 		dataType: double
 		formatString: 0.0
-		lineageTag: 206e2f8d-9ec3-4919-b113-55ea1c4a5484
+		lineageTag: 6ace6259-5af0-413b-a350-d3a1814e3f99
 		summarizeBy: none
 		sourceColumn: emp_length_years
 
@@ -112,7 +127,7 @@ table credit_risk_cleaned
 
 	column loan_purpose
 		dataType: string
-		lineageTag: e67f230b-887c-4831-86f1-93b9aea50621
+		lineageTag: adf39ca4-01ef-492f-bd73-b3e96c79747a
 		summarizeBy: none
 		sourceColumn: loan_purpose
 
@@ -120,7 +135,7 @@ table credit_risk_cleaned
 
 	column loan_grade
 		dataType: string
-		lineageTag: 017e26ac-2391-4b9c-a476-92f3a7edf5d1
+		lineageTag: 4ee8e803-6b18-4a81-b750-12e738137adf
 		summarizeBy: none
 		sourceColumn: loan_grade
 
@@ -129,7 +144,7 @@ table credit_risk_cleaned
 	column loan_amount
 		dataType: int64
 		formatString: \$#,0
-		lineageTag: ce663c68-54bf-4394-9b68-4d330df3ace2
+		lineageTag: ad9310e6-d23e-47db-a39c-9c024e8b6e8d
 		summarizeBy: sum
 		sourceColumn: loan_amount
 
@@ -138,7 +153,7 @@ table credit_risk_cleaned
 	column interest_rate
 		dataType: double
 		formatString: 0.00
-		lineageTag: c24c03db-3ad7-4dc3-b59c-593125047e7a
+		lineageTag: 02821d16-bd33-4e22-8328-634d62de4949
 		summarizeBy: none
 		sourceColumn: interest_rate
 
@@ -147,7 +162,7 @@ table credit_risk_cleaned
 	column loan_status
 		dataType: int64
 		formatString: 0
-		lineageTag: 5900b609-8d24-4358-91fe-b22c8e5b83a9
+		lineageTag: 5d79edb6-742e-4d41-913a-4ac03a7bf11f
 		summarizeBy: none
 		sourceColumn: loan_status
 
@@ -156,7 +171,7 @@ table credit_risk_cleaned
 	column loan_percent_income
 		dataType: double
 		formatString: 0.00
-		lineageTag: 03b83a82-e189-412d-82f1-0efe5765e6e1
+		lineageTag: 0ebca8a5-2273-40f8-94aa-c18e3bd7990e
 		summarizeBy: none
 		sourceColumn: loan_percent_income
 
@@ -164,7 +179,7 @@ table credit_risk_cleaned
 
 	column cb_person_default_on_file
 		dataType: string
-		lineageTag: d909e343-48a8-4f5c-9307-5728db936ef5
+		lineageTag: b89fd84c-4ea5-4ded-ad89-bb6cdbd1e947
 		summarizeBy: none
 		sourceColumn: cb_person_default_on_file
 
@@ -173,7 +188,7 @@ table credit_risk_cleaned
 	column credit_history_years
 		dataType: int64
 		formatString: 0
-		lineageTag: f516ecf9-bb80-4654-aae7-c7d4fb61d53e
+		lineageTag: 4a2ff2e1-1d27-4c5b-854c-bad7d58f4c32
 		summarizeBy: none
 		sourceColumn: credit_history_years
 
@@ -181,7 +196,7 @@ table credit_risk_cleaned
 
 	column is_default
 		dataType: string
-		lineageTag: 919bfc22-f806-4325-b91e-f118990db0f5
+		lineageTag: 6f30bc79-ff63-407a-9f0e-cd735426a152
 		summarizeBy: none
 		sourceColumn: is_default
 
@@ -189,7 +204,7 @@ table credit_risk_cleaned
 
 	column prior_default_on_file
 		dataType: string
-		lineageTag: 109d306c-ec41-47b1-bfa6-98eca1b2d102
+		lineageTag: f712b0b3-889c-44dc-b140-14212586e2f1
 		summarizeBy: none
 		sourceColumn: prior_default_on_file
 
@@ -198,7 +213,7 @@ table credit_risk_cleaned
 	column loan_to_income_pct
 		dataType: double
 		formatString: 0.00
-		lineageTag: bfeff0f4-8727-45c9-903f-f64c028e1860
+		lineageTag: 21cecca2-2db5-47b5-a1af-b70caff1ed27
 		summarizeBy: none
 		sourceColumn: loan_to_income_pct
 
@@ -206,7 +221,7 @@ table credit_risk_cleaned
 
 	column age_band
 		dataType: string
-		lineageTag: 585e7a8a-8fb4-4098-b273-a4d33a1c5fc3
+		lineageTag: 2ab2c371-27d1-4d30-86c6-d7a529374f78
 		summarizeBy: none
 		sourceColumn: age_band
 
@@ -214,7 +229,7 @@ table credit_risk_cleaned
 
 	column income_band
 		dataType: string
-		lineageTag: 1a1a06dd-aa56-43cc-b761-489099661ed0
+		lineageTag: 54838a05-fcc9-4488-800b-2b8a4abfbc86
 		summarizeBy: none
 		sourceColumn: income_band
 		sortByColumn: income_band_order
@@ -223,7 +238,7 @@ table credit_risk_cleaned
 
 	column credit_history_band
 		dataType: string
-		lineageTag: edc99d12-880c-47ee-bc6f-f3cbcecf4e70
+		lineageTag: 965287a5-8ddb-43e3-a741-d27ba00be378
 		summarizeBy: none
 		sourceColumn: credit_history_band
 		sortByColumn: credit_history_band_order
@@ -233,7 +248,7 @@ table credit_risk_cleaned
 	column income_band_order
 		dataType: int64
 		formatString: 0
-		lineageTag: d9e6fe56-b88d-4864-9707-52c8dc6d4edf
+		lineageTag: fa6691aa-db15-4f82-9c40-bb685fb06198
 		summarizeBy: none
 		sourceColumn: income_band_order
 		isHidden
@@ -243,10 +258,35 @@ table credit_risk_cleaned
 	column credit_history_band_order
 		dataType: int64
 		formatString: 0
-		lineageTag: a78c6787-aff2-4b84-b0e5-f45ccd2fd416
+		lineageTag: ca08d036-4ed1-4506-8efe-b732890ffc7b
 		summarizeBy: none
 		sourceColumn: credit_history_band_order
 		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column pd
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 758708f8-c63e-4530-99e6-e185bb9b26dd
+		summarizeBy: none
+		sourceColumn: pd
+
+		annotation SummarizationSetBy = Automatic
+
+	column pd_band
+		dataType: string
+		lineageTag: f0f988b4-543a-43d9-9493-2839179197c8
+		summarizeBy: none
+		sourceColumn: pd_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_test_set
+		dataType: boolean
+		lineageTag: 94cc2906-2fcb-4f48-8c82-63f9524ecda7
+		summarizeBy: none
+		sourceColumn: in_test_set
 
 		annotation SummarizationSetBy = Automatic
 
@@ -258,8 +298,13 @@ table credit_risk_cleaned
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"loan_id", Int64.Type}, {"age", Int64.Type}, {"annual_income", Int64.Type}, {"home_ownership", type text}, {"emp_length_years", type number}, {"loan_purpose", type text}, {"loan_grade", type text}, {"loan_amount", Int64.Type}, {"interest_rate", type number}, {"loan_status", Int64.Type}, {"loan_percent_income", type number}, {"cb_person_default_on_file", type text}, {"credit_history_years", Int64.Type}, {"is_default", type text}, {"prior_default_on_file", type text}, {"loan_to_income_pct", type number}, {"age_band", type text}, {"income_band", type text}, {"credit_history_band", type text}}),
 				    IncomeOrder = Table.AddColumn(Typed, "income_band_order", each List.PositionOf({"<25k", "25-50k", "50-75k", "75-100k", "100-150k", "150k+"}, [income_band]) + 1, Int64.Type),
-				    HistOrder = Table.AddColumn(IncomeOrder, "credit_history_band_order", each List.PositionOf({"0-2 yrs", "3-5 yrs", "6-10 yrs", "10+ yrs"}, [credit_history_band]) + 1, Int64.Type)
+				    HistOrder = Table.AddColumn(IncomeOrder, "credit_history_band_order", each List.PositionOf({"0-2 yrs", "3-5 yrs", "6-10 yrs", "10+ yrs"}, [credit_history_band]) + 1, Int64.Type),
+				    // out-of-fold PD from scripts/train_pd_model.py, stored next to the loan file
+				    PdSource = Csv.Document(File.Contents(Text.Replace(DataFile, "credit_risk_cleaned.csv", "pd_scores.csv")), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Pd = Table.TransformColumnTypes(Table.PromoteHeaders(PdSource, [PromoteAllScalars=true]), {{"loan_id", Int64.Type}, {"pd", type number}, {"pd_band", type text}, {"in_test_set", type logical}}, "en-US"),
+				    Joined = Table.NestedJoin(HistOrder, {"loan_id"}, Pd, {"loan_id"}, "pdt", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "pdt", {"pd", "pd_band", "in_test_set"})
 				in
-				    HistOrder
+				    Expanded
 
 	annotation PBI_ResultType = Table
