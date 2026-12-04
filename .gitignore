@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+# Power BI local cache/backup files
+*.pbix.bak
+.pbi/

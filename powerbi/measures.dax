@@ -1,0 +1,31 @@
+Total Loans = COUNTROWS(credit_risk_cleaned)
+
+Defaulted Loans = CALCULATE([Total Loans], credit_risk_cleaned[is_default] = "Yes")
+
+Default Rate = DIVIDE([Defaulted Loans], [Total Loans])
+
+Avg Loan Amount = AVERAGE(credit_risk_cleaned[loan_amount])
+
+Total Exposure = SUM(credit_risk_cleaned[loan_amount])
+
+Avg Interest Rate = AVERAGE(credit_risk_cleaned[interest_rate])
+
+Avg Loan-to-Income = AVERAGE(credit_risk_cleaned[loan_percent_income])
+
+Delinquency Rate (Prior Default) =
+DIVIDE(
+    CALCULATE([Total Loans], credit_risk_cleaned[prior_default_on_file] = "Yes"),
+    [Total Loans]
+)
+
+Exposure at Default =
+CALCULATE([Total Exposure], credit_risk_cleaned[is_default] = "Yes")
+
+Expected Loss = [Exposure at Default] * [LGD % Value]
+
+Recovery Rate = 1 - [LGD % Value]
+
+Estimated Recovered Amount = [Exposure at Default] * [Recovery Rate]
+
+Portfolio Share by Grade =
+DIVIDE([Total Exposure], CALCULATE([Total Exposure], ALL(credit_risk_cleaned[loan_grade])))

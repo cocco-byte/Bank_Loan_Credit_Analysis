@@ -9,8 +9,8 @@
   a GitHub mirror (raw CSV, no login needed).
 - **Cleaned by** `scripts/clean_credit_risk.py`: removed 165 duplicate rows,
   5 rows with impossible ages (123–144 years), 2 rows with impossible
-  employment length (>60 years); imputed 3,116 missing `interest_rate`
-  values with the median rate for that loan grade; imputed 889 missing
+  employment length (>60 years); imputed 3,094 missing `interest_rate`
+  values with the median rate for that loan grade; imputed 887 missing
   `emp_length` values with the overall median; added `is_default`,
   `prior_default_on_file`, `loan_to_income_pct`, `age_band`, `income_band`,
   and `credit_history_band` for easier slicing in Power BI.
