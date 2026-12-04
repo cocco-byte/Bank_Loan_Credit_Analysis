@@ -1,4 +1,4 @@
-expression DataFile = "C:\Users\HP\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0ae4e200-70e3-4960-bae4-76d09780161f\4c3a802b-4b9a-498c-a8b6-a27a21410d13\scratch-2026-12-04-7e3f1a\bank-loan\data\credit_risk_cleaned.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataFile = "C:\Bank_Loan_Credit_Analysis\data\credit_risk_cleaned.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 36f91e19-4da7-4e52-8f84-f9504ca5e24f
 
 	annotation PBI_ResultType = Text
